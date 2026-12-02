@@ -15,7 +15,7 @@ jobs:
     name: Windows (native exe)
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build with the compiler built into Windows
         shell: pwsh
         run: |
@@ -31,7 +31,7 @@ jobs:
     name: macOS (app, arm64 + x64)
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -55,7 +55,7 @@ jobs:
     name: Linux (AppImage)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -84,11 +84,16 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
-      - name: Create GitHub release
+      - name: Attach binaries to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
           cd artifacts
           sha256sum * > SHA256SUMS.txt
-          gh release create "$TAG" * --repo "$GITHUB_REPOSITORY" --title "Inkwell $TAG" --generate-notes
+          # release-please normally creates the release first; a hand-pushed tag has none yet.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" * --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" * --repo "$GITHUB_REPOSITORY" --title "Inkwell $TAG" --generate-notes
+          fi

@@ -117,7 +117,7 @@ npm run dist:mac     # or dist:linux
 
 To work on the canvas alone, `npm run preview` serves `web/` at `http://127.0.0.1:4173` with boards kept in the browser's local storage. `npm run screenshots` regenerates the images in this README.
 
-Pushing a tag such as `v1.2.0` builds all three platforms and publishes a release.
+Releases are cut by [release-please](https://github.com/googleapis/release-please): merge its release PR and the tag it creates builds all three platforms and attaches them to the release. Commits follow [Conventional Commits](https://www.conventionalcommits.org). Renovate keeps dependencies current.
 
 ## Contributing
 

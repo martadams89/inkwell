@@ -1,0 +1,31 @@
+name: Release Please
+
+# Maintains a rolling "release PR" from Conventional Commits. Merging that PR
+# tags vX.Y.Z, publishes a GitHub Release with generated notes, and the
+# build workflow (triggered by the tag) attaches the Windows, macOS and Linux
+# binaries to it.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
+        with:
+          # The user PAT (same one Renovate uses), NOT the default GITHUB_TOKEN:
+          # tags and PRs created by GITHUB_TOKEN never trigger workflows, so the
+          # release PR's checks would never run and the tag would never build
+          # the binaries. With the PAT, both behave like a human push.
+          token: ${{ secrets.RENOVATE_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

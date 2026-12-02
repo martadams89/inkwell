@@ -67,15 +67,14 @@ jobs:
       - name: Packaging tools for rpm and pacman
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm libarchive-tools
       # Pull requests build every package format for x86-64. Pushes to main, tags and manual
-      # runs also build the ARM variants, so a release never meets them for the first time.
+      # runs also build the ARM64 variants, so a release never meets them for the first time.
       - name: Build packages
         env:
           FULL: ${{ github.event_name != 'pull_request' }}
         run: |
           npx electron-builder --linux AppImage deb rpm pacman tar.gz --x64 --publish never
           if [ "$FULL" = "true" ]; then
-            npx electron-builder --linux AppImage deb tar.gz --arm64 --armv7l --publish never
-            npx electron-builder --linux rpm pacman --arm64 --publish never
+            npx electron-builder --linux AppImage deb rpm pacman tar.gz --arm64 --publish never
           fi
       - name: Collect
         run: |

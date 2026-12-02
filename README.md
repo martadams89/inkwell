@@ -37,8 +37,8 @@ Clearing the site's data in your browser removes its boards, so download the one
 | **Windows 10 / 11** | [Inkwell-Windows.exe](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Windows.exe) | About 1 MB. One file for x64, ARM64 and 32-bit x86. Double-click to run. |
 | **macOS, Apple silicon** | [Inkwell-macOS-arm64.zip](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-macOS-arm64.zip) | Unzip and open `Inkwell.app`. |
 | **macOS, Intel** | [Inkwell-macOS-x64.zip](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-macOS-x64.zip) | Unzip and open `Inkwell.app`. |
-| **Linux, any distro** | [Inkwell-Linux-x86_64.AppImage](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Linux-x86_64.AppImage) | `chmod +x` and run. ARM64 and 32-bit ARM AppImages are on the [release page](https://github.com/martadams89/inkwell/releases/latest). |
-| **Debian, Ubuntu, Mint, Raspberry Pi OS** | [`.deb`](https://github.com/martadams89/inkwell/releases/latest) for amd64, arm64 and armhf | `sudo apt install ./Inkwell-linux-*.deb` |
+| **Linux, any distro** | [Inkwell-Linux-x86_64.AppImage](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Linux-x86_64.AppImage) | `chmod +x` and run. An ARM64 AppImage is on the [release page](https://github.com/martadams89/inkwell/releases/latest). |
+| **Debian, Ubuntu, Mint, Raspberry Pi OS** | [`.deb`](https://github.com/martadams89/inkwell/releases/latest) for amd64 and arm64 | `sudo apt install ./Inkwell-linux-*.deb` |
 | **Fedora, RHEL, openSUSE** | [`.rpm`](https://github.com/martadams89/inkwell/releases/latest) for x86_64 and aarch64 | `sudo dnf install ./Inkwell-linux-*.rpm` or `sudo zypper install` |
 | **Arch, Manjaro** | [`.pacman`](https://github.com/martadams89/inkwell/releases/latest) for x86_64 and aarch64 | `sudo pacman -U Inkwell-linux-*.pacman` |
 | **Other Linux** | [`.tar.gz`](https://github.com/martadams89/inkwell/releases/latest) | Unpack anywhere and run `inkwell`. |
@@ -46,7 +46,7 @@ Clearing the site's data in your browser removes its boards, so download the one
 
 The exe, the macOS app and the AppImage install nothing: delete the file and it is gone. The Linux packages install and uninstall through your package manager.
 
-Desktop builds cover the CPUs their engines support: x86-64 and ARM64 on every platform, 32-bit x86 on Windows and 32-bit ARM on Linux. There is no Chromium for SPARC, PowerPC or RISC-V to build a desktop app on, so those use the browser version.
+Desktop builds cover the CPUs their engines support: x86-64 and ARM64 on every platform, and 32-bit x86 on Windows. There is no Chromium for SPARC, PowerPC, RISC-V or 32-bit ARM Linux to build a desktop app on, so those use the browser version.
 
 <details>
 <summary>First launch on macOS and Linux</summary>

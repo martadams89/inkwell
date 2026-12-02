@@ -34,35 +34,59 @@ const Store = host ? hostStore() : native ? (() => {
     exportFile: (name, data) => call('export', { name, data }),
     reveal: () => call('reveal'), where: () => call('where'), closed: () => call('closed'),
   };
-})() : (() => {
-  const K = 'inkwell:board:';
-  const idx = () => JSON.parse(localStorage.getItem('inkwell:index') || '{}');
-  const put = i => localStorage.setItem('inkwell:index', JSON.stringify(i));
-  const uniq = (n, i) => {
-    n = (n || '').trim() || 'Untitled board';
-    if (!i[n]) return n;
+})() : browserStore();
+
+// Browser and installed-PWA build: boards live in IndexedDB on this device.
+function browserStore() {
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('inkwell', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('boards', { keyPath: 'name' });
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  const tx = async (mode, fn) => {
+    const d = await db();
+    return new Promise((res, rej) => {
+      const t = d.transaction('boards', mode), q = fn(t.objectStore('boards'));
+      t.oncomplete = () => res(q ? q.result : undefined);
+      t.onerror = t.onabort = () => rej(t.error || new Error('Storage failed'));
+    });
+  };
+  const get = name => tx('readonly', st => st.get(name));
+  const all = () => tx('readonly', st => st.getAll());
+  const put = rec => tx('readwrite', st => { st.put(rec); });
+  const del = name => tx('readwrite', st => { st.delete(name); });
+  const clean = n => String(n || '').trim().slice(0, 80) || 'Untitled board';
+  const uniq = async n => {
+    n = clean(n);
+    const names = new Set((await all()).map(x => x.name));
+    if (!names.has(n)) return n;
     let k = 2;
-    while (i[n + ' ' + k]) k++;
+    while (names.has(n + ' ' + k)) k++;
     return n + ' ' + k;
   };
+  // Ask the browser not to evict boards when disk space runs low.
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   return {
-    async list() { const i = idx(); return Object.keys(i).map(name => ({ name, modified: i[name].modified, thumb: i[name].thumb })).sort((a, b) => b.modified - a.modified); },
-    async load(name) { return localStorage.getItem(K + name) || '{}'; },
-    async save(name, json, thumb) { localStorage.setItem(K + name, json); const i = idx(); i[name] = { modified: Date.now(), thumb }; put(i); },
-    async create(name) { const i = idx(); const n = uniq(name, i); i[n] = { modified: Date.now(), thumb: '' }; put(i); localStorage.setItem(K + n, '{}'); return n; },
+    async list() { return (await all()).map(x => ({ name: x.name, modified: x.modified, thumb: x.thumb || '' })).sort((p, q) => q.modified - p.modified); },
+    async load(name) { const x = await get(name); return x ? x.json : '{}'; },
+    async save(name, json, thumb) { const old = await get(name); await put({ name, json, thumb: thumb || (old && old.thumb) || '', modified: Date.now() }); },
+    async create(name) { const n = await uniq(name); await put({ name: n, json: '{}', thumb: '', modified: Date.now() }); return n; },
     async rename(name, to) {
-      const i = idx(); const e = i[name]; delete i[name];
-      const n = uniq(to, i); i[n] = e; put(i);
-      localStorage.setItem(K + n, localStorage.getItem(K + name) || '{}');
-      if (n !== name) localStorage.removeItem(K + name);
+      if (clean(to) === name) return name;
+      const x = await get(name), n = await uniq(to);
+      await put({ ...x, name: n }); await del(name);
       return n;
     },
-    async remove(name) { const i = idx(); delete i[name]; put(i); localStorage.removeItem(K + name); },
-    async duplicate(name) { const i = idx(); const n = uniq(name + ' copy', i); i[n] = { modified: Date.now(), thumb: i[name].thumb }; put(i); localStorage.setItem(K + n, localStorage.getItem(K + name) || '{}'); return n; },
-    async exportFile(name, data) { const a = document.createElement('a'); a.href = 'data:image/png;base64,' + data; a.download = name; a.click(); return name; },
-    async reveal() {}, async where() { return 'this browser (preview mode)'; }, async closed() {},
+    async remove(name) { await del(name); },
+    async duplicate(name) { const x = await get(name), n = await uniq(name + ' copy'); await put({ ...x, name: n, modified: Date.now() }); return n; },
+    async exportFile(name, data) { const el = document.createElement('a'); el.href = 'data:image/png;base64,' + data; el.download = name; el.click(); return name; },
+    async reveal() {},
+    async where() { return 'this browser, on this device. Use Download on a board to keep a copy elsewhere.'; },
+    async closed() {},
   };
-})();
+}
 
 function hostStore() {
   const call = (op, args) => host.call(op, args || {});
@@ -1131,6 +1155,7 @@ function buildUi() {
   $('#newBoard').onclick = newBoard;
   $('#reveal').onclick = () => Store.reveal();
   $('#search').oninput = renderCards;
+  if (!native) wireBrowser();
   Store.where().then(p => { $('#where').textContent = 'Boards are saved automatically to ' + p; if (!native) $('#reveal').hidden = true; });
 }
 function syncBg() {
@@ -1209,6 +1234,43 @@ function renderProps() {
   p.innerHTML = h;
   p.hidden = !h || propsCollapsed;
 }
+function saveText(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })), el = document.createElement('a');
+  el.href = url; el.download = name; el.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+// Extras that only make sense in a browser tab: board import, the install prompt and offline support.
+function wireBrowser() {
+  $('#importBoard').hidden = false;
+  $('#importBoard').onclick = () => $('#boardFile').click();
+  $('#boardFile').onchange = async e => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const text = await f.text(), d = JSON.parse(text);
+      if (!d || typeof d !== 'object' || (d.els && !Array.isArray(d.els))) throw new Error('This is not an Inkwell board file.');
+      const n = await Store.create(f.name.replace(/\.(inkwell|json)$/i, ''));
+      // Render a thumbnail from the file without opening the board.
+      const keep = [board, els];
+      board = { name: n, bg: d.bg || { color: '#fbf9f4', pattern: 'dots' } }; els = d.els || [];
+      let thumb = '';
+      try { thumb = makeThumb(); } finally { board = keep[0]; els = keep[1]; }
+      await Store.save(n, text, thumb);
+    } catch (err) { await dialog({ title: 'Could not import that file', msg: err.message }); }
+    boards = await Store.list(); renderCards();
+  };
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#installApp').hidden = false; });
+  addEventListener('appinstalled', () => { installEvt = null; $('#installApp').hidden = true; });
+  $('#installApp').onclick = async () => {
+    if (!installEvt) return;
+    installEvt.prompt();
+    await installEvt.userChoice;
+    installEvt = null; $('#installApp').hidden = true;
+  };
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 let toastT = 0;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
 function dialog(o) {
@@ -1282,7 +1344,7 @@ function renderCards() {
     if (q && !b.name.toLowerCase().includes(q)) continue;
     const c = document.createElement('div');
     c.className = 'card'; c.tabIndex = 0;
-    c.innerHTML = '<div class="thumb"></div><div class="meta"><div class="name"></div><div class="date"></div></div><div class="acts"><button data-c="rename">Rename</button><button data-c="dup">Duplicate</button><button data-c="del">Delete</button></div>';
+    c.innerHTML = '<div class="thumb"></div><div class="meta"><div class="name"></div><div class="date"></div></div><div class="acts"><button data-c="rename">Rename</button><button data-c="dup">Duplicate</button>' + (native ? '' : '<button data-c="download">Download</button>') + '<button data-c="del">Delete</button></div>';
     if (b.thumb) $('.thumb', c).style.backgroundImage = `url(${b.thumb})`;
     $('.name', c).textContent = b.name;
     $('.date', c).textContent = new Date(b.modified).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
@@ -1290,6 +1352,7 @@ function renderCards() {
       const a = e.target.dataset.c;
       try {
         if (!a) return openBoard(b.name);
+        if (a === 'download') { saveText(b.name + '.inkwell', await Store.load(b.name)); return; }
         if (a === 'rename') { const to = await dialog({ title: 'Rename board', value: b.name, ok: 'Rename' }); if (!to || to === b.name) return; await Store.rename(b.name, to); }
         if (a === 'dup') await Store.duplicate(b.name);
         if (a === 'del') { if (!await dialog({ title: `Delete "${b.name}"?`, msg: native ? 'It goes to the Recycle Bin, so you can still get it back.' : 'This cannot be undone.', ok: 'Delete' })) return; await Store.remove(b.name); }

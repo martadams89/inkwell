@@ -6,7 +6,8 @@ const fs = require('fs');
 
 // AppImages cannot ship a setuid sandbox helper, and recent Ubuntu releases block the
 // unprivileged fallback. Inkwell only ever loads its own bundled files, never remote content.
-if (process.platform === 'linux') app.commandLine.appendSwitch('no-sandbox');
+// The deb, rpm and pacman packages install the helper properly, so they keep the sandbox.
+if (process.platform === 'linux' && process.env.APPIMAGE) app.commandLine.appendSwitch('no-sandbox');
 
 const shotMode = !!process.env.INKWELL_SHOT;
 const boardsDir = process.env.INKWELL_DIR || path.join(app.getPath('documents'), 'Inkwell');

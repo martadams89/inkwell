@@ -1,4 +1,5 @@
 # Builds dist\Inkwell.exe with the C# compiler that ships inside Windows. No SDK, no Node.
+# The exe is CPU-neutral and carries the WebView2 loader for x86, x64 and ARM64.
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 
@@ -17,14 +18,16 @@ New-Item -ItemType Directory -Force dist | Out-Null
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $lib = "$pkg\lib\net462"
 $cscArgs = @(
-  '/nologo', '/target:winexe', '/platform:x64', '/optimize+', '/out:dist\Inkwell.exe',
+  '/nologo', '/target:winexe', '/platform:anycpu', '/optimize+', '/out:dist\Inkwell.exe',
   '/win32icon:host\inkwell.ico', '/win32manifest:host\app.manifest',
   '/r:System.dll', '/r:System.Core.dll', '/r:System.Drawing.dll', '/r:System.Windows.Forms.dll',
   '/r:System.Web.Extensions.dll', '/r:Microsoft.VisualBasic.dll',
   "/r:$lib\Microsoft.Web.WebView2.Core.dll", "/r:$lib\Microsoft.Web.WebView2.WinForms.dll",
   "/resource:$lib\Microsoft.Web.WebView2.Core.dll,lib/Microsoft.Web.WebView2.Core.dll",
   "/resource:$lib\Microsoft.Web.WebView2.WinForms.dll,lib/Microsoft.Web.WebView2.WinForms.dll",
-  "/resource:$pkg\runtimes\win-x64\native\WebView2Loader.dll,native/WebView2Loader.dll"
+  "/resource:$pkg\runtimes\win-x86\native\WebView2Loader.dll,native/x86/WebView2Loader.dll",
+  "/resource:$pkg\runtimes\win-x64\native\WebView2Loader.dll,native/x64/WebView2Loader.dll",
+  "/resource:$pkg\runtimes\win-arm64\native\WebView2Loader.dll,native/arm64/WebView2Loader.dll"
 )
 foreach ($f in Get-ChildItem web -File) { $cscArgs += "/resource:web\$($f.Name),web/$($f.Name)" }
 $cscArgs += 'host\Program.cs'

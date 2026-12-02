@@ -6,7 +6,7 @@
 
 <p align="center">
   A fast, offline whiteboard with an infinite canvas.<br>
-  No account. No cloud. No installer. Download one file and draw.
+  No account. No cloud. No installer. Open it in a browser or download one file, and draw.
 </p>
 
 <p align="center">
@@ -19,16 +19,34 @@
   <img src="docs/board.png" alt="A planning board in Inkwell with shapes, sticky notes and gradient ink" width="900">
 </p>
 
+## Use it in your browser
+
+**[martadams89.github.io/inkwell](https://martadams89.github.io/inkwell/)** is the whole app, with nothing to download.
+
+- Boards are kept in your browser's own storage on your device. Nothing is uploaded, and there is no account.
+- It works offline after the first visit.
+- **Install it** to get its own window and an icon on your taskbar, dock or home screen: use the *Install app* button on the board gallery, the install icon in the address bar (Chrome, Edge), or *Share → Add to Dock / Add to Home Screen* (Safari).
+- *Download* on a board saves it as an `.inkwell` file, and *Import board* loads one, so boards move freely between the browser and the desktop apps.
+
+Clearing the site's data in your browser removes its boards, so download the ones you care about.
+
 ## Download
 
 | Platform | File | Notes |
 | --- | --- | --- |
-| **Windows 10 / 11** | [Inkwell-Windows-x64.exe](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Windows-x64.exe) | About 1 MB. Double-click to run. |
+| **Windows 10 / 11** | [Inkwell-Windows.exe](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Windows.exe) | About 1 MB. One file for x64, ARM64 and 32-bit x86. Double-click to run. |
 | **macOS, Apple silicon** | [Inkwell-macOS-arm64.zip](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-macOS-arm64.zip) | Unzip and open `Inkwell.app`. |
 | **macOS, Intel** | [Inkwell-macOS-x64.zip](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-macOS-x64.zip) | Unzip and open `Inkwell.app`. |
-| **Linux x86_64** | [Inkwell-Linux-x86_64.AppImage](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Linux-x86_64.AppImage) | `chmod +x` and run. |
+| **Linux, any distro** | [Inkwell-Linux-x86_64.AppImage](https://github.com/martadams89/inkwell/releases/latest/download/Inkwell-Linux-x86_64.AppImage) | `chmod +x` and run. An ARM64 AppImage is on the [release page](https://github.com/martadams89/inkwell/releases/latest). |
+| **Debian, Ubuntu, Mint, Raspberry Pi OS** | [`.deb`](https://github.com/martadams89/inkwell/releases/latest) for amd64 and arm64 | `sudo apt install ./Inkwell-linux-*.deb` |
+| **Fedora, RHEL, openSUSE** | [`.rpm`](https://github.com/martadams89/inkwell/releases/latest) for x86_64 and aarch64 | `sudo dnf install ./Inkwell-linux-*.rpm` or `sudo zypper install` |
+| **Arch, Manjaro** | [`.pacman`](https://github.com/martadams89/inkwell/releases/latest) for x86_64 and aarch64 | `sudo pacman -U Inkwell-linux-*.pacman` |
+| **Other Linux** | [`.tar.gz`](https://github.com/martadams89/inkwell/releases/latest) | Unpack anywhere and run `inkwell`. |
+| **Everything else** | [The browser version](https://martadams89.github.io/inkwell/) | Phones, tablets, Chromebooks, BSD, RISC-V, PowerPC and anything else with a modern browser. |
 
-Nothing is installed. Delete the file and it is gone.
+The exe, the macOS app and the AppImage install nothing: delete the file and it is gone. The Linux packages install and uninstall through your package manager.
+
+Desktop builds cover the CPUs their engines support: x86-64 and ARM64 on every platform, and 32-bit x86 on Windows. There is no Chromium for SPARC, PowerPC, RISC-V or 32-bit ARM Linux to build a desktop app on, so those use the browser version.
 
 <details>
 <summary>First launch on macOS and Linux</summary>
@@ -108,6 +126,7 @@ The whiteboard itself is about 1,300 lines of dependency-free JavaScript in [`we
 | --- | --- | --- |
 | [`host/`](host) — C# and WebView2 | Windows | Windows already ships both the browser engine and a C# compiler, so the result is a single exe of about 1 MB. |
 | [`electron/`](electron) — Electron | macOS, Linux | One self-contained app with no system dependencies to chase. |
+| none — [`web/`](web) served as static files | Browsers, installed PWA | GitHub Pages hosts it for free; boards go to IndexedDB instead of files. |
 
 Both expose the same handful of file operations to the page and nothing else.
 
@@ -130,6 +149,14 @@ npm run dist:mac     # or dist:linux
 To work on the canvas alone, `npm run preview` serves `web/` at `http://127.0.0.1:4173` with boards kept in the browser's local storage. `npm run screenshots` regenerates the images in this README.
 
 Releases are cut by [release-please](https://github.com/googleapis/release-please): merge its release PR and the tag it creates builds all three platforms and attaches them to the release. Commits follow [Conventional Commits](https://www.conventionalcommits.org). Renovate keeps dependencies current.
+
+### Automation
+
+Nothing here needs a person to keep it going:
+
+- **Releases:** [release-please](https://github.com/googleapis/release-please) opens a release PR from Conventional Commits; merging it tags the version and the build workflow attaches every binary and package.
+- **Website:** every change to `web/` on `main` redeploys the browser version to GitHub Pages.
+- **Dependencies:** Renovate updates npm packages and GitHub Actions nightly and merges them once all builds pass.
 
 ## Contributing
 

@@ -1,7 +1,7 @@
 // Tiny static server used only to preview the web UI during development.
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'web');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 http.createServer((req, res) => {
   const f = path.join(root, path.basename(req.url.split('?')[0]) || 'index.html');
   fs.readFile(f, (err, data) => {

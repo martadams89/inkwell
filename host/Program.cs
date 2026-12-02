@@ -109,10 +109,13 @@ namespace Inkwell
             DirectoryInfo ti = Directory.CreateDirectory(thumbsDir);
             ti.Attributes |= FileAttributes.Hidden;
 
-            string bin = Path.Combine(Program.LocalDir, "bin");
+            // One exe for every Windows CPU: pick the native WebView2 loader that matches this process.
+            string arch = !Environment.Is64BitProcess ? "x86"
+                : System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64 ? "arm64" : "x64";
+            string bin = Path.Combine(Program.LocalDir, "bin", arch);
             Directory.CreateDirectory(bin);
             string loader = Path.Combine(bin, "WebView2Loader.dll");
-            byte[] lb = Program.Res("native/WebView2Loader.dll");
+            byte[] lb = Program.Res("native/" + arch + "/WebView2Loader.dll");
             if (!File.Exists(loader) || new FileInfo(loader).Length != lb.Length) File.WriteAllBytes(loader, lb);
             CoreWebView2Environment.SetLoaderDllFolderPath(bin);
 
@@ -161,6 +164,8 @@ namespace Inkwell
                 case ".js": return "text/javascript; charset=utf-8";
                 case ".css": return "text/css; charset=utf-8";
                 case ".svg": return "image/svg+xml";
+                case ".png": return "image/png";
+                case ".webmanifest": return "application/manifest+json";
                 default: return "application/octet-stream";
             }
         }

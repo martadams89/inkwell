@@ -12,6 +12,7 @@
   "scripts": {
     "start": "electron .",
     "preview": "node tools/serve.js",
+    "test": "node tools/import-whiteboard.test.js",
     "screenshots": "electron tools/screenshots.js",
     "dist:mac": "electron-builder --mac --publish never",
     "dist:linux": "electron-builder --linux --publish never"

@@ -1,0 +1,41 @@
+{
+  "name": "inkwell",
+  "productName": "Inkwell",
+  "version": "1.0.0",
+  "description": "A fast, offline whiteboard with an infinite canvas. No account, no cloud.",
+  "license": "MIT",
+  "author": "martadams89",
+  "homepage": "https://github.com/martadams89/inkwell",
+  "repository": { "type": "git", "url": "https://github.com/martadams89/inkwell.git" },
+  "main": "electron/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "preview": "node tools/serve.js",
+    "screenshots": "electron tools/screenshots.js",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.6.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.martadams89.inkwell",
+    "productName": "Inkwell",
+    "files": ["electron/**", "web/**", "assets/icon.png"],
+    "directories": { "output": "dist-electron", "buildResources": "assets" },
+    "artifactName": "Inkwell-${os}-${arch}.${ext}",
+    "mac": {
+      "target": [{ "target": "zip", "arch": ["arm64", "x64"] }],
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "identity": "-"
+    },
+    "linux": {
+      "target": [{ "target": "AppImage", "arch": ["x64"] }],
+      "category": "Graphics",
+      "icon": "assets/icon.png"
+    }
+  }
+}

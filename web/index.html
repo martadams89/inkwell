@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inkwell</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="home">
+  <header>
+    <img src="logo.svg" alt=""><h1>Inkwell</h1>
+    <input id="search" type="search" placeholder="Search boards" spellcheck="false">
+    <span class="grow"></span>
+    <button id="reveal" class="ghost">Open boards folder</button>
+    <button id="newBoard" class="primary">New board</button>
+  </header>
+  <div id="cards"></div>
+  <p id="where"></p>
+</section>
+
+<section id="stage" hidden>
+  <canvas id="base"></canvas>
+  <canvas id="over"></canvas>
+  <textarea id="editor" hidden spellcheck="false"></textarea>
+
+  <div id="topleft" class="panel ui">
+    <button data-act="home" title="All boards"></button>
+    <input id="boardName" spellcheck="false" maxlength="80">
+    <span id="status">Saved</span>
+  </div>
+
+  <div id="topright" class="panel ui">
+    <button data-act="undo" title="Undo (Ctrl+Z)"></button>
+    <button data-act="redo" title="Redo (Ctrl+Y)"></button>
+    <i class="sep"></i>
+    <button data-act="bg" title="Background"></button>
+    <button data-act="export" title="Export"></button>
+    <i class="sep"></i>
+    <button data-act="zoomout" title="Zoom out"></button>
+    <button data-act="zoomreset" id="zoom" class="txt" title="Reset zoom to 100%">100%</button>
+    <button data-act="zoomin" title="Zoom in"></button>
+    <button data-act="fit" title="Zoom to fit (Ctrl+0)"></button>
+    <i class="sep"></i>
+    <button data-act="full" title="Fullscreen (F11)"></button>
+    <button data-act="help" class="txt" title="Shortcuts">?</button>
+  </div>
+
+  <div id="bgPop" class="panel pop ui" hidden></div>
+  <div id="exportPop" class="panel pop ui" hidden>
+    <button data-act="png">Save as PNG</button>
+    <button data-act="pngT">Save as transparent PNG</button>
+    <button data-act="copyimg">Copy board as image</button>
+  </div>
+  <div id="helpPop" class="panel pop ui" hidden></div>
+
+  <div id="selbar" class="panel ui" hidden>
+    <button data-act="dup" title="Duplicate (Ctrl+D)"></button>
+    <button data-act="front" title="Bring to front"></button>
+    <button data-act="back" title="Send to back"></button>
+    <button data-act="del" title="Delete (Del)"></button>
+  </div>
+
+  <div id="props" class="panel ui" hidden></div>
+  <div id="toolbar" class="panel ui"></div>
+  <div id="toast"></div>
+</section>
+
+<div id="modal" hidden>
+  <form class="panel">
+    <h3></h3>
+    <p></p>
+    <input type="text" spellcheck="false" maxlength="80">
+    <div class="btns"><button type="button" class="ghost" data-x="cancel">Cancel</button><button type="submit" class="primary">OK</button></div>
+  </form>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<script src="app.js"></script>
+</body>
+</html>

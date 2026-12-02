@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dist-electron/
+deps/
+.claude/
+*.tmp
+.DS_Store

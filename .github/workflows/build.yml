@@ -21,7 +21,7 @@ jobs:
         run: |
           ./build.ps1
           Copy-Item dist/Inkwell.exe Inkwell-Windows-x64.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: inkwell-windows
           path: Inkwell-Windows-x64.exe
@@ -45,7 +45,7 @@ jobs:
           mkdir out
           mv dist-electron/*arm64*.zip out/Inkwell-macOS-arm64.zip
           mv dist-electron/*x64*.zip out/Inkwell-macOS-x64.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: inkwell-macos
           path: out/*
@@ -67,7 +67,7 @@ jobs:
         run: |
           mkdir out
           mv dist-electron/*.AppImage out/Inkwell-Linux-x86_64.AppImage
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: inkwell-linux
           path: out/*
@@ -81,7 +81,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true

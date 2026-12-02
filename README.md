@@ -88,6 +88,18 @@ Boards live in `Documents/Inkwell` as JSON files with an `.inkwell` extension. B
 
 Inkwell makes no network requests. There is no telemetry, no update check and no sign-in. Set the `INKWELL_DIR` environment variable to keep boards somewhere else.
 
+## Importing from Microsoft Whiteboard
+
+If your Microsoft Whiteboard boards sync to OneDrive (work and school accounts keep them in a `Whiteboards` folder as `.whiteboard` files), you can convert them to Inkwell boards. You need [Node.js](https://nodejs.org) and a copy of this repository:
+
+```
+node tools/import-whiteboard.js "C:/Users/you/OneDrive - Your Org/Whiteboards"
+```
+
+Pass one file or a folder. Boards are written to `Documents/Inkwell` (or `INKWELL_DIR`, or `--out <dir>`) under the same names, and existing boards are left alone unless you add `--overwrite`. The converter works offline and only reads the source files, though OneDrive may download them the first time they are read.
+
+Ink comes across with its colour, width, pressure, highlighter strokes and the rainbow and galaxy effects, and plain text boxes come across as text. Sticky notes, shapes and images are not converted yet; the summary line for each board says how many items were skipped. The file format is undocumented and was worked out from real boards, so a newer Whiteboard version may need changes here.
+
 ## How it is built
 
 The whiteboard itself is about 1,300 lines of dependency-free JavaScript in [`web/`](web), drawing to a 2D canvas. Two thin shells wrap it:

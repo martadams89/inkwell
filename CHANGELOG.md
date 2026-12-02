@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/martadams89/inkwell/compare/v1.1.0...v1.1.1) (2026-12-02)
+
+
+### 🧹 Maintenance
+
+* **deps:** update github artifact actions ([#7](https://github.com/martadams89/inkwell/issues/7)) ([b78c269](https://github.com/martadams89/inkwell/commit/b78c26945fc5eef0dec7d20d9b4bde4fafc5d085))
+
 ## [1.1.0](https://github.com/martadams89/inkwell/compare/v1.0.0...v1.1.0) (2026-12-02)
 
 

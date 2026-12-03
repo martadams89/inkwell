@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/martadams89/inkwell/compare/v1.1.1...v1.2.0) (2026-12-03)
+
+
+### ✨ Features
+
+* browser version on GitHub Pages, installable PWA, and packages for more systems ([#9](https://github.com/martadams89/inkwell/issues/9)) ([2823bf6](https://github.com/martadams89/inkwell/commit/2823bf6c64fd354a94aba580e1b59afc827a29b6))
+
+
+### 🐛 Bug Fixes
+
+* card actions overflowed the board card; tighten the interface ([#11](https://github.com/martadams89/inkwell/issues/11)) ([8d6a0f7](https://github.com/martadams89/inkwell/commit/8d6a0f7e77ed36d41af2d97de84e4cfd02a245dd))
+
 ## [1.1.1](https://github.com/martadams89/inkwell/compare/v1.1.0...v1.1.1) (2026-12-02)
 
 

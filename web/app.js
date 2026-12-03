@@ -1337,19 +1337,20 @@ function renderCards() {
   box.innerHTML = '';
   const add = document.createElement('div');
   add.className = 'card new'; add.tabIndex = 0;
-  add.innerHTML = '<div><b>+</b>New board</div>';
+  add.innerHTML = '<div><b>+</b><span>New board</span></div>';
   add.onclick = newBoard;
   box.append(add);
+  const act = (id, label, icon) => `<button data-c="${id}" title="${label}" aria-label="${label}">${svg(icon)}</button>`;
   for (const b of boards) {
     if (q && !b.name.toLowerCase().includes(q)) continue;
     const c = document.createElement('div');
     c.className = 'card'; c.tabIndex = 0;
-    c.innerHTML = '<div class="thumb"></div><div class="meta"><div class="name"></div><div class="date"></div></div><div class="acts"><button data-c="rename">Rename</button><button data-c="dup">Duplicate</button>' + (native ? '' : '<button data-c="download">Download</button>') + '<button data-c="del">Delete</button></div>';
+    c.innerHTML = '<div class="thumb"></div><div class="meta"><div class="name"></div><div class="date"></div></div><div class="acts">' + act('rename', 'Rename', ICON.pen) + act('dup', 'Duplicate', ICON.dup) + (native ? '' : act('download', 'Download a copy', ICON.export)) + act('del', 'Delete', ICON.del) + '</div>';
     if (b.thumb) $('.thumb', c).style.backgroundImage = `url(${b.thumb})`;
     $('.name', c).textContent = b.name;
     $('.date', c).textContent = new Date(b.modified).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
     c.onclick = async e => {
-      const a = e.target.dataset.c;
+      const btn = e.target.closest('[data-c]'), a = btn && btn.dataset.c;
       try {
         if (!a) return openBoard(b.name);
         if (a === 'download') { saveText(b.name + '.inkwell', await Store.load(b.name)); return; }

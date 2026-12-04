@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/martadams89/inkwell/compare/v1.2.0...v1.2.1) (2026-12-04)
+
+
+### 🧹 Maintenance
+
+* **deps:** update dependency electron to v45.6.1 ([#12](https://github.com/martadams89/inkwell/issues/12)) ([d030838](https://github.com/martadams89/inkwell/commit/d030838c5c7eff04a4d34383156f34cf3e332c8e))
+
 ## [1.2.0](https://github.com/martadams89/inkwell/compare/v1.1.1...v1.2.0) (2026-12-03)
 
 

@@ -24,7 +24,7 @@
     "dist:linux": "electron-builder --linux AppImage deb rpm pacman tar.gz --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "45.6.1",
+    "electron": "45.6.2",
     "electron-builder": "26.18.0"
   },
   "build": {

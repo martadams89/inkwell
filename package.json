@@ -1,7 +1,7 @@
 {
   "name": "inkwell",
   "productName": "Inkwell",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "A fast, offline whiteboard with an infinite canvas. No account, no cloud.",
   "license": "MIT",
   "author": {

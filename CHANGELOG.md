@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.7](https://github.com/martadams89/inkwell/compare/v1.2.6...v1.2.7) (2026-12-18)
+
+
+### 🐛 Bug Fixes
+
+* releases stay hidden until every download is attached ([#28](https://github.com/martadams89/inkwell/issues/28)) ([458011b](https://github.com/martadams89/inkwell/commit/458011b0c6ac6108242537ee2d7197c235fdee41))
+
 ## [1.2.6](https://github.com/martadams89/inkwell/compare/v1.2.5...v1.2.6) (2026-12-18)
 
 

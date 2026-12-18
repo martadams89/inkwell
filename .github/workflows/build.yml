@@ -108,9 +108,14 @@ jobs:
         run: |
           cd artifacts
           sha256sum * > SHA256SUMS.txt
-          # release-please normally creates the release first; a hand-pushed tag has none yet.
+          # release-please creates the release as a hidden draft; it is made public
+          # here, only after every download is attached. A hand-pushed tag has no
+          # release yet, so one is created complete.
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" * --repo "$GITHUB_REPOSITORY" --clobber
+            count=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+            [ "$count" -ge "$(ls | wc -l)" ] || { echo "Only $count files attached; leaving the release as a draft."; exit 1; }
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
           else
             gh release create "$TAG" * --repo "$GITHUB_REPOSITORY" --title "Inkwell $TAG" --generate-notes
           fi

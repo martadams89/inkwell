@@ -3,12 +3,14 @@ name: Release repair
 # A release only gets its downloads if every job of the tag build passes. Hosted
 # runners fail now and then for reasons that have nothing to do with the code
 # (no macOS runner free, a network blip while fetching an action), and that used
-# to leave a release with nothing but the source archives.
+# to leave a release with nothing but the source archives. Releases now stay a
+# hidden draft until the build has attached everything, so the worst case is a
+# release that shows up late, never one that shows up empty.
 #
 # Two safety nets, neither needing a person:
 #   retry - when a tag build fails, re-run its failed jobs (up to 3 attempts).
-#   sweep - once a day, find recent releases that still have no downloads and
-#           re-run or restart their build.
+#   sweep - once a day, find recent releases that are still a draft or have no
+#           downloads and re-run or restart their build.
 on:
   workflow_run:
     workflows: [Build]
@@ -45,12 +47,16 @@ jobs:
           # Only tags, never a branch that happens to start with "v".
           gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" > /dev/null 2>&1 || { echo "$TAG is not a tag; nothing to do."; exit 0; }
           sleep 60   # give a struggling runner pool a moment
-          gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY"
+          # If the sweep already restarted it, there is nothing left to do.
+          gh run rerun "$RUN_ID" --failed --repo "$GITHUB_REPOSITORY" || echo "Run $RUN_ID could not be re-run (probably already running)."
 
   sweep:
     name: Repair releases without downloads
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write   # draft releases are only visible with write access
     steps:
       - name: Find and repair
         env:
@@ -58,9 +64,13 @@ jobs:
         run: |
           set -euo pipefail
           R="$GITHUB_REPOSITORY"
-          for tag in $(gh release list --repo "$R" --limit 5 --exclude-drafts --json tagName --jq '.[].tagName'); do
-            count=$(gh release view "$tag" --repo "$R" --json assets --jq '.assets | length')
-            if [ "$count" -gt 0 ]; then echo "$tag: $count downloads, fine."; continue; fi
+          # A healthy release is public and has downloads. One still in draft, or
+          # with nothing attached, means its build did not finish.
+          for tag in $(gh release list --repo "$R" --limit 5 --json tagName --jq '.[].tagName'); do
+            info=$(gh release view "$tag" --repo "$R" --json assets,isDraft --jq '"\(.assets | length) \(.isDraft)"')
+            count=${info% *}; draft=${info#* }
+            if [ "$count" -gt 0 ] && [ "$draft" = "false" ]; then echo "$tag: $count downloads, fine."; continue; fi
+            echo "$tag: $count downloads, draft=$draft."
             run=$(gh run list --repo "$R" --workflow build.yml --branch "$tag" --limit 1 --json databaseId,status,conclusion --jq '.[0] // empty')
             if [ -z "$run" ]; then
               echo "$tag: no build found, starting one."

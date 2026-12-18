@@ -155,6 +155,7 @@ Releases are cut by [release-please](https://github.com/googleapis/release-pleas
 Nothing here needs a person to keep it going:
 
 - **Releases:** [release-please](https://github.com/googleapis/release-please) opens a release PR from Conventional Commits; merging it tags the version and the build workflow attaches every binary and package.
+- **Self-repair:** if a release build fails for a reason outside the code (no runner free, a network blip), it is retried automatically, and a daily sweep rebuilds any release left without downloads.
 - **Website:** every change to `web/` on `main` redeploys the browser version to GitHub Pages.
 - **Dependencies:** Renovate updates npm packages and GitHub Actions nightly and merges them once all builds pass.
 

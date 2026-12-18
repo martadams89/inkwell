@@ -1,9 +1,9 @@
 name: Release Please
 
 # Maintains a rolling "release PR" from Conventional Commits. Merging that PR
-# tags vX.Y.Z, publishes a GitHub Release with generated notes, and the
+# tags vX.Y.Z and creates a draft GitHub Release with generated notes. The
 # build workflow (triggered by the tag) attaches the Windows, macOS and Linux
-# binaries to it.
+# binaries and only then makes the release public.
 on:
   push:
     branches: [main]

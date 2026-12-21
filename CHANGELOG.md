@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.8](https://github.com/martadams89/inkwell/compare/v1.2.7...v1.2.8) (2026-12-21)
+
+
+### 🧹 Maintenance
+
+* **deps:** update renovatebot/github-action action to v48.0.4 ([#30](https://github.com/martadams89/inkwell/issues/30)) ([b9cf4ae](https://github.com/martadams89/inkwell/commit/b9cf4ae3da73679bb7ca27ed09c47d954b6eb1dc))
+
 ## [1.2.7](https://github.com/martadams89/inkwell/compare/v1.2.6...v1.2.7) (2026-12-18)
 
 

@@ -37,5 +37,5 @@ jobs:
         if: steps.rp.outputs.pr
         env:
           GH_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
-          PR: ${{ fromJSON(steps.rp.outputs.pr).number }}
-        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+          PR_JSON: ${{ steps.rp.outputs.pr }}
+        run: gh pr merge "$(jq -r .number <<< "$PR_JSON")" --repo "$GITHUB_REPOSITORY" --auto --squash

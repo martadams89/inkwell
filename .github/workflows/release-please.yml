@@ -20,7 +20,8 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     steps:
-      - uses: googleapis/release-please-action@v5
+      - id: rp
+        uses: googleapis/release-please-action@v5
         with:
           # The user PAT (same one Renovate uses), NOT the default GITHUB_TOKEN:
           # tags and PRs created by GITHUB_TOKEN never trigger workflows, so the
@@ -29,3 +30,12 @@ jobs:
           token: ${{ secrets.RENOVATE_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # Nobody has to press merge: the release PR merges itself once the required
+      # builds pass. Uses the PAT for the same reason as above - a merge made by
+      # GITHUB_TOKEN would not trigger the tag build.
+      - name: Auto-merge the release PR
+        if: steps.rp.outputs.pr
+        env:
+          GH_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          PR_JSON: ${{ steps.rp.outputs.pr }}
+        run: gh pr merge "$(jq -r .number <<< "$PR_JSON")" --repo "$GITHUB_REPOSITORY" --auto --squash
